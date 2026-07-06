@@ -2,10 +2,13 @@
 Global exception handlers for Atlas.
 """
 
+from __future__ import annotations
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.core.exceptions import AtlasError
+from app.core.request_context import get_request_id
 from app.core.responses import ErrorDetail, ErrorResponse
 
 
@@ -23,6 +26,7 @@ def register_exception_handlers(app: FastAPI) -> None:
                 error=ErrorDetail(
                     code=exc.error_code,
                     message=exc.message,
+                    request_id=get_request_id(),
                     details=exc.details,
                 )
             ).model_dump(),
@@ -39,6 +43,7 @@ def register_exception_handlers(app: FastAPI) -> None:
                 error=ErrorDetail(
                     code="internal_server_error",
                     message="An unexpected error occurred.",
+                    request_id=get_request_id(),
                 )
             ).model_dump(),
         )
