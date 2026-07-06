@@ -10,7 +10,6 @@ from typing import Literal
 from pydantic import Field, computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-
 Environment = Literal["development", "test", "production"]
 
 
@@ -68,7 +67,6 @@ class Settings(BaseSettings):
     build_date: str = "unknown"
 
     @computed_field
-    @property
     def max_upload_size_bytes(self) -> int:
         """Maximum upload size converted to bytes."""
         return self.max_upload_size_mb * 1024 * 1024

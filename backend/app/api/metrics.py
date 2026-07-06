@@ -4,9 +4,8 @@ Metrics endpoints for Atlas.
 
 from __future__ import annotations
 
-from fastapi import APIRouter
-
 from app.core.metrics import metrics_registry
+from fastapi import APIRouter
 
 router = APIRouter(tags=["Metrics"])
 

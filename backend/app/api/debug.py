@@ -5,9 +5,8 @@ These are used only during backend validation and
 will be removed before Release 1.0.
 """
 
-from fastapi import APIRouter
-
 from app.core.exceptions import ResourceNotFound
+from fastapi import APIRouter
 
 router = APIRouter(tags=["Debug"])
 

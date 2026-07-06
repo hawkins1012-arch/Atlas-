@@ -4,11 +4,10 @@ Tests for Atlas exception handlers.
 
 from __future__ import annotations
 
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
-
 from app.core.exceptions import ResourceNotFound
 from app.core.handlers import register_exception_handlers
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 
 
 def build_test_app() -> TestClient:
