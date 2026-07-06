@@ -1,39 +1,18 @@
 """
-Standard API response envelopes for Atlas.
+Standard API response models.
 """
 
-from typing import Generic, TypeVar
-
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
-T = TypeVar("T")
-
-
-class ErrorDetail(BaseModel):
-    """Standard error payload."""
-
-    code: str
-    message: str
-    request_id: str | None = None
-    details: dict[str, object] = Field(default_factory=dict)
-
-
-class ErrorResponse(BaseModel):
-    """Standard failed response."""
-
-    success: bool = False
-    error: ErrorDetail
-
-
-class SuccessResponse(BaseModel, Generic[T]):
+class SuccessResponse[T](BaseModel):
     """Standard successful response."""
 
     success: bool = True
     data: T
 
 
-class PaginatedResponse(BaseModel, Generic[T]):
+class PaginatedResponse[T](BaseModel):
     """Standard paginated response."""
 
     success: bool = True
@@ -44,3 +23,19 @@ class PaginatedResponse(BaseModel, Generic[T]):
     total_pages: int
     has_next: bool
     has_previous: bool
+
+
+class ErrorDetail(BaseModel):
+    """Standard API error detail."""
+
+    code: str
+    message: str
+    request_id: str | None = None
+    details: dict[str, object] | None = None
+
+
+class ErrorResponse(BaseModel):
+    """Standard API error response."""
+
+    success: bool = False
+    error: ErrorDetail
