@@ -1,20 +1,20 @@
 """
-Atlas exception hierarchy.
+Atlas application exception types.
 """
 
 from http import HTTPStatus
 
 
 class AtlasError(Exception):
-    """Base exception for Atlas."""
+    """Base application error."""
 
     def __init__(
         self,
         message: str,
         *,
-        error_code: str = "atlas_error",
-        status_code: int = HTTPStatus.INTERNAL_SERVER_ERROR,
-        details: dict | None = None,
+        error_code: str,
+        status_code: HTTPStatus,
+        details: dict[str, object] | None = None,
     ) -> None:
         self.message = message
         self.error_code = error_code
@@ -24,7 +24,9 @@ class AtlasError(Exception):
 
 
 class ValidationError(AtlasError):
-    def __init__(self, message: str, details: dict | None = None):
+    """Raised when request validation fails."""
+
+    def __init__(self, message: str, details: dict[str, object] | None = None) -> None:
         super().__init__(
             message,
             error_code="validation_error",
@@ -33,17 +35,10 @@ class ValidationError(AtlasError):
         )
 
 
-class PermissionDenied(AtlasError):
-    def __init__(self, message: str = "Permission denied"):
-        super().__init__(
-            message,
-            error_code="permission_denied",
-            status_code=HTTPStatus.FORBIDDEN,
-        )
-
-
 class ResourceNotFound(AtlasError):
-    def __init__(self, message: str = "Resource not found"):
+    """Raised when a requested resource does not exist."""
+
+    def __init__(self, message: str = "Resource not found") -> None:
         super().__init__(
             message,
             error_code="resource_not_found",
@@ -51,26 +46,10 @@ class ResourceNotFound(AtlasError):
         )
 
 
-class ConflictError(AtlasError):
-    def __init__(self, message: str):
-        super().__init__(
-            message,
-            error_code="conflict",
-            status_code=HTTPStatus.CONFLICT,
-        )
-
-
-class StorageError(AtlasError):
-    def __init__(self, message: str):
-        super().__init__(
-            message,
-            error_code="storage_error",
-            status_code=HTTPStatus.INTERNAL_SERVER_ERROR,
-        )
-
-
 class DatabaseError(AtlasError):
-    def __init__(self, message: str):
+    """Raised when a database operation fails."""
+
+    def __init__(self, message: str) -> None:
         super().__init__(
             message,
             error_code="database_error",
@@ -79,10 +58,11 @@ class DatabaseError(AtlasError):
 
 
 class ExternalServiceError(AtlasError):
-    def __init__(self, message: str):
+    """Raised when an external service call fails."""
+
+    def __init__(self, message: str) -> None:
         super().__init__(
             message,
             error_code="external_service_error",
             status_code=HTTPStatus.BAD_GATEWAY,
         )
-        
