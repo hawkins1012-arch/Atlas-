@@ -2,19 +2,25 @@ from fastapi import FastAPI
 
 from app.api.health import router as health_router
 from app.api.version import router as version_router
+from app.core.config import get_settings
+from app.core.responses import SuccessResponse
+
+settings = get_settings()
 
 app = FastAPI(
-    title="Atlas",
-    version="1.3.0",
+    title=settings.app_name,
+    version=settings.app_version,
 )
 
 app.include_router(health_router)
 app.include_router(version_router)
 
 
-@app.get("/")
+@app.get("/", response_model=SuccessResponse[dict[str, str]])
 async def root():
-    return {
-        "application": "Atlas",
-        "status": "running",
-    }
+    return SuccessResponse(
+        data={
+            "application": settings.app_name,
+            "status": "running",
+        }
+    )
