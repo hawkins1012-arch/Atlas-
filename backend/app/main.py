@@ -4,6 +4,10 @@ Atlas Application Entry Point.
 
 from __future__ import annotations
 
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
 from app.api.debug import router as debug_router
@@ -19,9 +23,32 @@ settings = get_settings()
 
 configure_logging(settings.log_level)
 
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    logger.info(
+        "atlas_startup application=%s version=%s environment=%s",
+        settings.app_name,
+        settings.app_version,
+        settings.environment,
+    )
+
+    yield
+
+    logger.info(
+        "atlas_shutdown application=%s version=%s environment=%s",
+        settings.app_name,
+        settings.app_version,
+        settings.environment,
+    )
+
+
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
+    lifespan=lifespan,
 )
 
 app.add_middleware(RequestContextMiddleware)
