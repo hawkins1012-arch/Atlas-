@@ -13,13 +13,14 @@ from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.core.config import get_settings
+from app.core.metrics import metrics_registry
 from app.core.request_context import RequestContext, set_request_context
 
 logger = logging.getLogger(__name__)
 
 
 class RequestContextMiddleware(BaseHTTPMiddleware):
-    """Adds request context, security headers, and request logging."""
+    """Adds request context, security headers, metrics, and request logging."""
 
     async def dispatch(
         self,
@@ -50,6 +51,11 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
         response = await call_next(request)
 
         duration_ms = round((perf_counter() - start) * 1000, 2)
+
+        metrics_registry.record_request(
+            status_code=response.status_code,
+            duration_ms=duration_ms,
+        )
 
         response.headers[settings.request_id_header] = request_id
         response.headers[settings.correlation_id_header] = correlation_id

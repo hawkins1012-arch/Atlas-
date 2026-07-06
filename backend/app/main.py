@@ -12,6 +12,7 @@ from fastapi import FastAPI
 
 from app.api.debug import router as debug_router
 from app.api.health import router as health_router
+from app.api.metrics import router as metrics_router
 from app.api.version import router as version_router
 from app.core.config import get_settings
 from app.core.handlers import register_exception_handlers
@@ -57,6 +58,7 @@ register_exception_handlers(app)
 
 app.include_router(health_router)
 app.include_router(version_router)
+app.include_router(metrics_router)
 app.include_router(debug_router)
 
 
