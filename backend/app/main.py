@@ -1,32 +1,20 @@
-"""
-Atlas Application Entry Point.
-
-This module creates and configures the FastAPI application.
-"""
-
 from fastapi import FastAPI
 
+from app.api.health import router as health_router
+from app.api.version import router as version_router
 
-def create_app() -> FastAPI:
-    """
-    Create the Atlas FastAPI application.
-    """
+app = FastAPI(
+    title="Atlas",
+    version="1.3.0",
+)
 
-    app = FastAPI(
-        title="Atlas",
-        version="0.1.0",
-        description="Construction Project Intelligence Platform",
-    )
-
-    @app.get("/")
-    async def root() -> dict[str, str]:
-        return {
-            "application": "Atlas",
-            "status": "running",
-            "version": "0.1.0",
-        }
-
-    return app
+app.include_router(health_router)
+app.include_router(version_router)
 
 
-app = create_app()
+@app.get("/")
+async def root():
+    return {
+        "application": "Atlas",
+        "status": "running",
+    }
