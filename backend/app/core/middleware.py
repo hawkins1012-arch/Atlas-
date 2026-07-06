@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 
 class RequestContextMiddleware(BaseHTTPMiddleware):
-    """Adds request and correlation IDs to every request."""
+    """Adds request context, security headers, and request logging."""
 
     async def dispatch(
         self,
@@ -46,11 +46,31 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
         )
 
         start = perf_counter()
+
         response = await call_next(request)
+
         duration_ms = round((perf_counter() - start) * 1000, 2)
 
         response.headers[settings.request_id_header] = request_id
         response.headers[settings.correlation_id_header] = correlation_id
+
+        #
+        # Security Headers
+        #
+        if settings.enable_security_headers:
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            response.headers["X-Frame-Options"] = "DENY"
+            response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+            response.headers["Permissions-Policy"] = (
+                "camera=(), microphone=(), geolocation=()"
+            )
+            response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+            response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+
+            if settings.is_production:
+                response.headers["Strict-Transport-Security"] = (
+                    "max-age=31536000; includeSubDomains"
+                )
 
         logger.info(
             "request_completed method=%s path=%s status_code=%s duration_ms=%s",
