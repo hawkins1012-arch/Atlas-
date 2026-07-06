@@ -2,6 +2,8 @@
 Health check endpoints for Atlas.
 """
 
+from __future__ import annotations
+
 from fastapi import APIRouter
 
 from app.core.config import get_settings
@@ -17,6 +19,7 @@ async def health() -> dict[str, object]:
         "success": True,
         "status": "ok",
         "service": settings.app_name,
+        "version": settings.app_version,
         "environment": settings.environment,
     }
 
@@ -35,6 +38,7 @@ async def ready() -> dict[str, object]:
         "success": True,
         "status": "ready",
         "checks": {
+            "application": "ok",
             "database": "not_checked_yet",
             "redis": "not_checked_yet",
             "minio": "not_checked_yet",
